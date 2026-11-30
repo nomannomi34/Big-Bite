@@ -48,19 +48,24 @@ export function Reports() {
     since.setDate(since.getDate() - Number(days));
     const sinceStr = since.toISOString();
 
-    const [restaurantSettings, { data: payments }, { data: orders }, { data: orderItems }] = await Promise.all([
+    const [restaurantSettings, { data: payments }, { data: orders }, { data: orderItems }, { data: recoveries }] = await Promise.all([
       getSettings(),
       supabase.from('payments').select('amount, paid_at').gte('paid_at', sinceStr),
       supabase.from('orders').select('id, created_at, status').eq('status', 'paid').gte('created_at', sinceStr),
       supabase.from('order_items').select('name, quantity, price, order_id'),
+            supabase.from('khata_entries').select('amount, created_at').eq('type', 'credit').gte('created_at', sinceStr)
     ]);
     setSettings(restaurantSettings);
 
     const paidIds = new Set((orders || []).map(o => o.id));
     const paidItems = (orderItems || []).filter(i => paidIds.has(i.order_id));
-    const totalRevenue = (payments || []).reduce((s, p) => s + Number(p.amount), 0);
+    
+    const paymentRevenue = (payments || []).reduce((s, p) => s + Number(p.amount), 0);
+    const recoveryRevenue = (recoveries || []).reduce((s, r) => s + Number(r.amount), 0);
+    const totalRevenue = paymentRevenue + recoveryRevenue;
+    
     const totalOrders = (orders || []).length;
-    setSummary({ total: totalRevenue, orders: totalOrders, avg: totalOrders > 0 ? totalRevenue / totalOrders : 0 });
+    setSummary({ total: totalRevenue, orders: totalOrders, avg: totalOrders > 0 ? (paymentRevenue / totalOrders) : 0 });
 
     const dailyMap: Record<string, DailySale> = {};
     (payments || []).forEach(p => {
@@ -69,6 +74,13 @@ export function Reports() {
       dailyMap[date].total += Number(p.amount);
       dailyMap[date].orders += 1;
     });
+    (recoveries || []).forEach(r => {
+      const date = new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      if (!dailyMap[date]) dailyMap[date] = { date, total: 0, orders: 0 };
+      dailyMap[date].total += Number(r.amount);
+      dailyMap[date].orders += 1; 
+    });
+
     setDailySales(Object.values(dailyMap).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-14));
 
     const itemMap: Record<string, BestItem> = {};
@@ -118,11 +130,16 @@ export function Reports() {
     const start = new Date(dateStr); start.setHours(0, 0, 0, 0);
     const end = new Date(dateStr); end.setHours(23, 59, 59, 999);
 
-    const { data: payments } = await supabase.from('payments').select('method, amount')
-      .gte('paid_at', start.toISOString()).lte('paid_at', end.toISOString());
+    // Dono tables se data fetch karein: Normal payments aur Khata Recovery
+    const [{ data: payments }, { data: recoveries }] = await Promise.all([
+      supabase.from('payments').select('method, amount, created_at').gte('created_at', start.toISOString()).lte('created_at', end.toISOString()),
+      supabase.from('khata_entries').select('method, amount, created_at').eq('type', 'credit').gte('created_at', start.toISOString()).lte('created_at', end.toISOString())
+    ]);
 
     const map: Record<string, PaymentBreakdown> = {};
     let total = 0;
+    
+    // Normal Payments calculate karein
     (payments || []).forEach(p => {
       const m = p.method || 'cash';
       if (!map[m]) map[m] = { method: m, total: 0, count: 0 };
@@ -130,6 +147,16 @@ export function Reports() {
       map[m].count += 1;
       total += Number(p.amount);
     });
+
+    // Khata Recoveries calculate karein
+    (recoveries || []).forEach(r => {
+      const m = r.method || 'cash';
+      if (!map[m]) map[m] = { method: m, total: 0, count: 0 };
+      map[m].total += Number(r.amount);
+      map[m].count += 1;
+      total += Number(r.amount);
+    });
+
     setPayBreakdown(Object.values(map).sort((a, b) => b.total - a.total));
     setPayTotal(total);
     setPayLoading(false);
