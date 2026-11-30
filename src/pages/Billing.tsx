@@ -13,7 +13,7 @@ import {
   removeOrderItem, updateOrderItem, updateOrderTotals,
 } from '@/lib/orders';
 import type {
-  Category, Customer, ItemVariation, MenuItem, Order, OrderItem, OrderType, Payment, PaymentMethod,
+  Category, Customer, ItemVariation, KhataEntry, MenuItem, Order, OrderItem, OrderType, Payment, PaymentMethod,
   RestaurantTable, Settings,
 } from '@/lib/types';
 import { addKhataDebit, getCustomerBalance } from '@/lib/khata';
@@ -143,6 +143,7 @@ export function Billing() {
   const [historyDate, setHistoryDate] = useState(todayStr);
   const [historyRows, setHistoryRows] = useState<HistoryRow[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyKhata, setHistoryKhata] = useState<KhataEntry[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | HistoryStatus>('all');
   const [search, setSearch] = useState('');
   const [detailRow, setDetailRow] = useState<HistoryRow | null>(null);
@@ -193,12 +194,14 @@ export function Billing() {
     if (list.length === 0) { setHistoryRows([]); setHistoryLoading(false); return; }
 
     const ids = list.map(o => o.id);
-    const [{ data: itemData }, { data: payData }] = await Promise.all([
+    const [{ data: itemData }, { data: payData }, { data: khataData }] = await Promise.all([
       supabase.from('order_items').select('*').in('order_id', ids).order('created_at', { ascending: true }),
       supabase.from('payments').select('*').in('order_id', ids),
+      supabase.from('khata_entries').select('*').eq('type', 'credit').gte('created_at', start.toISOString()).lte('created_at', end.toISOString())
     ]);
     const items = (itemData || []) as OrderItem[];
     const pays = (payData || []) as Payment[];
+    setHistoryKhata((khataData || []) as KhataEntry[]);
     const rows = list
       .map(order => ({
         order,
@@ -532,8 +535,15 @@ export function Billing() {
         else online += Number(p.amount);
       });
     });
+
+    // Khata Recoveries ko Cash/Online mein jodein
+    historyKhata.forEach(k => {
+      if (k.method === 'cash' || !k.method) cash += Number(k.amount);
+      else online += Number(k.amount);
+    });
+
     return { paid, unpaid, cancelled, cash, online, sales };
-  }, [historyRows]);
+  }, [historyRows, historyKhata]);
 
   if (loading && tab === 'open' && orders.length === 0 && !settings) {
     return <div className="p-8 flex justify-center"><Spinner size={32} /></div>;
