@@ -523,20 +523,21 @@ export function Billing() {
     return true;
   }), [historyRows, statusFilter, search]);
 
-  const historyTotals = useMemo(() => {
+   const historyTotals = useMemo(() => {
     let paid = 0, unpaid = 0, cancelled = 0, cash = 0, online = 0, sales = 0;
+    
     historyRows.forEach(r => {
       const s = historyStatus(r.order);
       if (s === 'paid') { paid += 1; sales += Number(r.order.total); }
       else if (s === 'cancelled') cancelled += 1;
       else unpaid += 1;
+      
       r.payments.forEach(p => {
         if (p.method === 'cash') cash += Number(p.amount);
         else online += Number(p.amount);
       });
     });
 
-    // Khata Recoveries ko Cash/Online mein jodein
     historyKhata.forEach(k => {
       if (k.method === 'cash' || !k.method) cash += Number(k.amount);
       else online += Number(k.amount);
