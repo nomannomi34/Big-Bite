@@ -182,26 +182,34 @@ export function Billing() {
 
   useEffect(() => { if (tab === 'open') void load(); }, [tab, load]);
 
-  const loadHistory = useCallback(async (dateStr: string) => {
+    const loadHistory = useCallback(async (dateStr: string) => {
     setHistoryLoading(true);
     const start = new Date(`${dateStr}T00:00:00`);
     const end = new Date(`${dateStr}T23:59:59.999`);
+    
+    // 1. Us din ke saare orders fetch karein
     const { data: orderData } = await supabase.from('orders').select('*')
       .gte('created_at', start.toISOString()).lte('created_at', end.toISOString())
       .order('order_number', { ascending: true });
 
     const list = (orderData || []) as Order[];
-    if (list.length === 0) { setHistoryRows([]); setHistoryLoading(false); return; }
-
     const ids = list.map(o => o.id);
+
+    // 2. Items, Payments aur KHATA (Udhaar wasooli) teeno fetch karein
     const [{ data: itemData }, { data: payData }, { data: khataData }] = await Promise.all([
-      supabase.from('order_items').select('*').in('order_id', ids).order('created_at', { ascending: true }),
-      supabase.from('payments').select('*').in('order_id', ids),
+      ids.length > 0 ? supabase.from('order_items').select('*').in('order_id', ids).order('created_at', { ascending: true }) : Promise.resolve({ data: [] }),
+      ids.length > 0 ? supabase.from('payments').select('*').in('order_id', ids) : Promise.resolve({ data: [] }),
+      // Ye line lazmi chalegi chahe order ho ya na ho
       supabase.from('khata_entries').select('*').eq('type', 'credit').gte('created_at', start.toISOString()).lte('created_at', end.toISOString())
     ]);
+    
     const items = (itemData || []) as OrderItem[];
     const pays = (payData || []) as Payment[];
+    
+    // 3. Khata data state mein save karein
     setHistoryKhata((khataData || []) as KhataEntry[]);
+    
+    // 4. Orders ki rows banayen
     const rows = list
       .map(order => ({
         order,
@@ -209,6 +217,7 @@ export function Billing() {
         payments: pays.filter(p => p.order_id === order.id),
       }))
       .filter(r => r.items.length > 0 || r.order.status === 'paid');
+      
     setHistoryRows(rows);
     setHistoryLoading(false);
   }, []);
@@ -823,8 +832,13 @@ export function Billing() {
           <Card className="overflow-hidden">
             {historyLoading ? (
               <div className="p-10 flex justify-center"><Spinner size={28} /></div>
-            ) : filteredRows.length === 0 ? (
+                        ) : filteredRows.length === 0 && historyKhata.length === 0 ? (
               <EmptyState icon={History} title="Is date par koi order nahi" message="Doosri date choose karo ya filter hatao." />
+            ) : filteredRows.length === 0 && historyKhata.length > 0 ? (
+              <div className="p-8 text-center text-slate-500">
+                <p className="font-semibold text-slate-700 mb-2">Is din koi naya order nahi hua.</p>
+                <p className="text-sm">Lekin is din <strong>Rs {historyKhata.reduce((s, k) => s + Number(k.amount), 0)}</strong> ki Khata wasooli hui hai. Jo upar Cash mein shamil hai.</p>
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[900px]">
