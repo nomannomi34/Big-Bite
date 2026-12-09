@@ -46,7 +46,7 @@ export function Dashboard() {
   ];
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-6 lg:p-8 bg-pos-bg min-h-screen text-pos-text">
       <PageHeader title="Dashboard" subtitle="Overview of your restaurant today" />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

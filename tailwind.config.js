@@ -2,23 +2,20 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        pos: {
+          bg: '#FFFFFF',
+          primary: '#1769E8', // Royal Blue
+          success: '#16B957', // Fresh Green
+          warning: '#FF9418', // Bright Orange
+          danger: '#EF4444',  // Red
+          purple: '#7B45D9',  // Purple
+          text: '#1E293B',    // Dark Navy
+          sidebar: '#F8FAFC', 
+        }
+      },
+    },
   },
   plugins: [],
 };
-// extend: {
-//   keyframes: {
-//     fadeIn: {
-//       '0%': { opacity: '0' },
-//       '100%': { opacity: '1' },
-//     },
-//     slideUp: {
-//       '0%': { opacity: '0', transform: 'translateY(8px)' },
-//       '100%': { opacity: '1', transform: 'translateY(0)' },
-//     },
-//   },
-//   animation: {
-//     fadeIn: 'fadeIn 0.15s ease-out forwards',
-//     slideUp: 'slideUp 0.2s ease-out forwards',
-//   },
-// },

@@ -164,12 +164,29 @@ export async function processPayment(orderId: string, method: PaymentMethod, amo
 }
 
 export async function cancelOrder(orderId: string, reason: string, staffId: string | null): Promise<boolean> {
-  const { error: ce } = await supabase.from('cancellations').insert({ order_id: orderId, reason, staff_id: staffId });
-  if (ce) return false;
-  const { error } = await supabase.from('orders').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', orderId);
-  if (error) return false;
+  // 1. Pehle order ki details nikaalein taake pata chale table kaunsi hai
   const { data: order } = await supabase.from('orders').select('table_id').eq('id', orderId).maybeSingle();
-  if (order?.table_id) await setTableStatus(order.table_id, 'free');
+
+  // 2. Order ka status 'cancelled' karein
+  const { error } = await supabase.from('orders').update({ 
+    status: 'cancelled', 
+    updated_at: new Date().toISOString() 
+  }).eq('id', orderId);
+  
+  if (error) return false;
+
+  // 3. Table ko free karein (Agar Dine-in order tha)
+  if (order?.table_id) {
+    await setTableStatus(order.table_id, 'free');
+  }
+
+  // 4. Cancellation ki wajah save karein (Agar error aaye tab bhi koi masla nahi)
+  await supabase.from('cancellations').insert({ 
+    order_id: orderId, 
+    reason, 
+    staff_id: staffId 
+  });
+  
   return true;
 }
 

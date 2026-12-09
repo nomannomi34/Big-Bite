@@ -62,14 +62,14 @@ export function Sidebar({ current, onNavigate, restaurantName, sidebarOpen, onSi
         />
       )}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-300 ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 text-slate-700 flex flex-col transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-slate-100">
           <div>
-            <h1 className="text-lg font-bold text-white tracking-tight">{restaurantName || 'POS System'}</h1>
-            <p className="text-xs text-slate-400 mt-0.5">Smart Dine POS</p>
+            <h1 className="text-lg font-bold text-pos-primary tracking-tight">{restaurantName || 'POS System'}</h1>
+            <p className="text-xs text-slate-500 mt-0.5">Smart Dine POS</p>
           </div>
           <button
             onClick={() => onSidebarToggle(false)}
@@ -92,8 +92,8 @@ export function Sidebar({ current, onNavigate, restaurantName, sidebarOpen, onSi
                 }}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                   active
-                    ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-500/20'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-pos-primary text-white shadow-md shadow-pos-primary/20'
+                    : 'text-slate-600 hover:bg-blue-50 hover:text-pos-primary'
                 }`}
               >
                 <Icon size={18} />
