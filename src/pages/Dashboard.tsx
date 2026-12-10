@@ -38,30 +38,54 @@ export function Dashboard() {
   const occupied = tables.filter(t => t.status === 'occupied').length;
   const reserved = tables.filter(t => t.status === 'reserved').length;
 
-  const stats = [
-    { label: 'Free Tables', value: `${free}/${tables.length}`, icon: LayoutGrid, color: 'bg-emerald-500' },
-    { label: 'Occupied', value: occupied, icon: Users, color: 'bg-amber-500' },
-    { label: "Today's Orders", value: todayOrders, icon: TrendingUp, color: 'bg-blue-500' },
-    { label: "Today's Sales", value: formatMoney(todaySales, settings), icon: DollarSign, color: 'bg-purple-500' },
-  ];
-
   return (
     <div className="p-6 lg:p-8 bg-pos-bg min-h-screen text-pos-text">
       <PageHeader title="Dashboard" subtitle="Overview of your restaurant today" />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map(stat => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.label} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-              <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${stat.color} text-white mb-3`}>
-                <Icon size={20} />
-              </div>
-              <p className="text-2xl font-bold text-slate-800">{stat.value}</p>
-              <p className="text-sm text-slate-500 mt-0.5">{stat.label}</p>
-            </div>
-          );
-        })}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        {/* 1. Free Tables (Orange) */}
+        <div className="rounded-2xl p-5 flex items-center gap-4 bg-pos-warning text-white shadow-lg shadow-orange-500/30">
+          <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <LayoutGrid size={24} />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-white/90">Free Tables</p>
+            <p className="text-2xl font-bold">{free} / {tables.length}</p>
+          </div>
+        </div>
+
+        {/* 2. Occupied (Purple) */}
+        <div className="rounded-2xl p-5 flex items-center gap-4 bg-pos-purple text-white shadow-lg shadow-purple-500/30">
+          <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <Users size={24} />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-white/90">Occupied Tables</p>
+            <p className="text-2xl font-bold">{occupied}</p>
+          </div>
+        </div>
+
+        {/* 3. Today's Orders (Blue) */}
+        <div className="rounded-2xl p-5 flex items-center gap-4 bg-pos-primary text-white shadow-lg shadow-blue-500/30">
+          <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <TrendingUp size={24} />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-white/90">Today's Orders</p>
+            <p className="text-2xl font-bold">{todayOrders}</p>
+          </div>
+        </div>
+
+        {/* 4. Today's Sales (Green) */}
+        <div className="rounded-2xl p-5 flex items-center gap-4 bg-pos-success text-white shadow-lg shadow-green-500/30">
+          <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <DollarSign size={24} />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-white/90">Today's Sales</p>
+            <p className="text-2xl font-bold">{formatMoney(todaySales, settings)}</p>
+          </div>
+        </div>
       </div>
 
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
