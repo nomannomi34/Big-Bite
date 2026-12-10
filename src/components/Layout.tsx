@@ -1,16 +1,16 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import {
-  LayoutGrid, UtensilsCrossed, ReceiptText, BookOpen, ChefHat,
-  Boxes, Users, BarChart3, UserCircle, Settings as SettingsIcon,
-  LogOut, Menu, X, Tag, Wallet
+  LayoutGrid, LayoutDashboard, ShoppingCart, UtensilsCrossed, ChefHat, BookOpen,
+  Boxes, Truck, BarChart3, Users, UserCircle, Settings as SettingsIcon,
+  LogOut, Menu, X
 } from 'lucide-react';
 import { useAuth, canAccess } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import type { StaffRole } from '@/lib/types';
 
 export type PageId =
-  | 'tables' | 'orders' | 'billing' | 'menu' | 'deals' | 'kds'
-  | 'inventory' | 'staff' | 'reports' | 'customers' | 'khata' | 'settings';
+  | 'dashboard' | 'billing' | 'orders' | 'kds' | 'menu'
+  | 'inventory' | 'purchases' | 'reports' | 'staff' | 'customers' | 'settings';
 
 interface NavItem {
   id: PageId;
@@ -20,16 +20,16 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'tables', label: 'Tables', icon: LayoutGrid, module: 'tables' },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, module: 'dashboard' },
+  { id: 'billing', label: 'Sales & Billing', icon: ShoppingCart, module: 'billing' },
   { id: 'orders', label: 'Orders', icon: UtensilsCrossed, module: 'orders' },
-  { id: 'billing', label: 'Billing', icon: ReceiptText, module: 'billing' },
-  { id: 'menu', label: 'Menu', icon: BookOpen, module: 'menu' },
-  { id: 'deals', label: 'Deals', icon: Tag, module: 'deals' },  { id: 'kds', label: 'Kitchen', icon: ChefHat, module: 'kds' },
+  { id: 'kds', label: 'Kitchen Display', icon: ChefHat, module: 'kds' },
+  { id: 'menu', label: 'Menu Management', icon: BookOpen, module: 'menu' },
   { id: 'inventory', label: 'Inventory', icon: Boxes, module: 'inventory' },
-  { id: 'staff', label: 'Staff', icon: Users, module: 'staff' },
+  { id: 'purchases', label: 'Purchases', icon: Truck, module: 'purchases' },
   { id: 'reports', label: 'Reports', icon: BarChart3, module: 'reports' },
+  { id: 'staff', label: 'Employees', icon: Users, module: 'staff' },
   { id: 'customers', label: 'Customers', icon: UserCircle, module: 'customers' },
-  { id: 'khata', label: 'Khata', icon: Wallet, module: 'khata' },
   { id: 'settings', label: 'Settings', icon: SettingsIcon, module: 'settings' },
 ];
 

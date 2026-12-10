@@ -87,36 +87,46 @@ export function Dashboard() {
           </div>
         </div>
       </div>
-
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-        <h3 className="text-lg font-semibold text-slate-800 mb-4">Table Status</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-          {tables.map(table => (
-            <div
-              key={table.id}
-              className={`rounded-xl p-4 text-center border-2 transition-all ${
-                table.status === 'free'
-                  ? 'bg-emerald-50 border-emerald-200'
-                  : table.status === 'occupied'
-                  ? 'bg-amber-50 border-amber-200'
-                  : 'bg-blue-50 border-blue-200'
-              }`}
-            >
-              <p className="font-semibold text-slate-700">{table.name || `Table ${table.table_number}`}</p>
-              <p className="text-xs text-slate-500 mt-1">{table.seats} seats</p>
-              <span
-                className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-medium ${
-                  table.status === 'free'
-                    ? 'bg-emerald-200 text-emerald-800'
-                    : table.status === 'occupied'
-                    ? 'bg-amber-200 text-amber-800'
-                    : 'bg-blue-200 text-blue-800'
+            <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+        <h3 className="text-xl font-bold text-pos-text mb-5">Table Status</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {tables.map(table => {
+            const isFree = table.status === 'free';
+            const isOccupied = table.status === 'occupied';
+            
+            return (
+              <div
+                key={table.id}
+                className={`rounded-2xl p-4 text-center transition-all border-2 ${
+                  isFree
+                    ? 'bg-white border-slate-200 hover:border-pos-success hover:shadow-md'
+                    : isOccupied
+                    ? 'bg-orange-50 border-orange-200'
+                    : 'bg-blue-50 border-blue-200'
                 }`}
               >
-                {table.status}
-              </span>
-            </div>
-          ))}
+                <div className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center mb-2 ${
+                  isFree ? 'bg-emerald-100 text-emerald-600' : 
+                  isOccupied ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'
+                }`}>
+                  <LayoutGrid size={18} />
+                </div>
+                <p className="font-bold text-slate-800">{table.name || `Table ${table.table_number}`}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{table.seats} seats</p>
+                <span
+                  className={`inline-block mt-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    isFree
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : isOccupied
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'bg-blue-500 text-white'
+                  }`}
+                >
+                  {table.status}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
